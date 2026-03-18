@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BookWork</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="brand-line">BOOKWORK</p>
+          <h1 class="title-line">Dual-model writing desk</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="open-workspace" class="secondary-button">Open workspace</button>
+          <button id="open-settings" class="primary-button">Settings</button>
+        </div>
+      </header>
+
+      <section class="memory-panel card">
+        <div class="memory-panel-header">
+          <nav id="memory-bar" class="memory-bar">
+            <button class="memory-chip active" data-tab="story">Story</button>
+            <button class="memory-chip" data-tab="characters">Characters</button>
+            <button class="memory-chip" data-tab="lore">Lore</button>
+            <button class="memory-chip" data-tab="sources">Sources</button>
+            <button class="memory-chip" data-tab="logs">Logs</button>
+          </nav>
+          <button id="add-memory-item" class="ghost-button">Add story item</button>
+        </div>
+        <div class="memory-status">
+          <strong id="active-memory-title">Story</strong>
+          <span id="active-memory-description">Select the working draft and create manuscript files here.</span>
+        </div>
+      </section>
+
+      <main class="workspace-grid">
+        <aside class="panel-column card">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Panel AI</p>
+              <h2>Editor chat</h2>
+            </div>
+            <span class="status-pill">Ready</span>
+          </div>
+
+          <div id="chat-stream" class="chat-stream">
+            <div class="message assistant">Talk to the Panel AI here. It can chat naturally about your story, and when you want actual document work, it will delegate that to the Canvas AI.</div>
+          </div>
+
+          <div id="panel-task-callout" class="task-callout hidden">
+            <strong>Delegated:</strong>
+            <span id="panel-task-text"></span>
+          </div>
+
+          <form id="panel-composer" class="composer">
+            <textarea id="panel-input" placeholder="Chat with the editor AI or ask it to work on the selected lines..."></textarea>
+            <button id="send-instruction" type="submit" class="primary-button full-width">Send instruction</button>
+          </form>
+        </aside>
+
+        <section class="canvas-column card">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Canvas AI</p>
+              <h2>Story canvas</h2>
+            </div>
+            <span id="canvas-mode-pill" class="status-pill muted">Suggest only</span>
+          </div>
+
+          <div class="canvas-panels">
+            <section>
+              <div class="section-header compact-header">
+                <div>
+                  <h3>Current draft</h3>
+                  <p class="eyebrow">Highlight text or refer to line numbers in chat.</p>
+                </div>
+                <div id="selection-badge" class="selection-badge">No selection</div>
+              </div>
+              <div id="canvas-editor-shell" class="canvas-editor-shell">
+                <pre id="canvas-line-numbers" class="canvas-line-numbers" aria-hidden="true"></pre>
+                <textarea id="canvas-editor" class="canvas-editor" spellcheck="false">Ava stepped into the hall and gripped the silver key so hard her hand shook.
+Rain hissed against the windows, and the hallway smelled like metal and old dust.
+The lock looked older than the house itself, black with oil and soot.
+She hesitated because the outline said she should not still have the key.
+Then she stepped forward anyway, listening for movement beyond the door.</textarea>
+              </div>
+              <div id="selection-focus-card" class="canvas-status-card">
+                <strong>Selection focus</strong>
+                <span id="selection-focus-text">Highlight lines in the canvas to aim the Canvas AI at a specific passage.</span>
+              </div>
+              <div id="canvas-status-card" class="canvas-status-card">
+                <strong>Canvas AI status</strong>
+                <span id="canvas-status-text">Waiting for the Panel AI to delegate a document task.</span>
+              </div>
+            </section>
+
+            <section>
+              <div class="section-header compact-header">
+                <div>
+                  <h3>Workspace folders</h3>
+                  <p class="eyebrow">Top-bar items are saved into the local workspace.</p>
+                </div>
+              </div>
+              <div class="folder-columns five-up">
+                <div>
+                  <h4>Story</h4>
+                  <ul id="story-list" class="item-list"></ul>
+                </div>
+                <div>
+                  <h4>Characters</h4>
+                  <ul id="character-list" class="item-list"></ul>
+                </div>
+                <div>
+                  <h4>Lore</h4>
+                  <ul id="lore-list" class="item-list"></ul>
+                </div>
+                <div>
+                  <h4>Sources</h4>
+                  <ul id="source-list" class="item-list"></ul>
+                </div>
+                <div>
+                  <h4>Logs</h4>
+                  <ul id="log-list" class="item-list"></ul>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <aside class="log-column card">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Shared logs</p>
+              <h2>Handshake + memory state</h2>
+            </div>
+            <span class="status-pill">Visible</span>
+          </div>
+
+          <div class="log-stack">
+            <div class="log-entry ok">
+              <strong>Canvas accepted task</strong>
+              <span id="canvas-log-text">Scope confirmed: waiting for the first delegated task.</span>
+            </div>
+            <div class="log-entry warn">
+              <strong>Memory pulled</strong>
+              <span id="memory-log-text">No retrieval used yet.</span>
+            </div>
+            <div class="log-entry info">
+              <strong>Panel cache budget</strong>
+              <span id="panel-cache-badge">100 MB floating memory</span>
+            </div>
+            <div class="log-entry info">
+              <strong>Canvas cache budget</strong>
+              <span id="canvas-cache-badge">100 MB floating memory</span>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <dialog id="memory-dialog" class="settings-dialog">
+      <form method="dialog" class="settings-card narrow-card" id="memory-form">
+        <div class="section-header settings-header">
+          <div>
+            <p class="eyebrow">Project memory</p>
+            <h2 id="memory-dialog-title">Add item</h2>
+          </div>
+          <button id="memory-dialog-close" type="button" class="secondary-button">Close</button>
+        </div>
+
+        <div class="settings-section">
+          <label>Name <input id="memory-item-name" name="memory-item-name" type="text" required /></label>
+          <label>Content <textarea id="memory-item-content" name="memory-item-content" placeholder="Add story text, character notes, lore, source notes, or log details here."></textarea></label>
+          <p id="memory-dialog-hint" class="settings-note">This item will be saved into the selected workspace section.</p>
+        </div>
+
+        <menu class="settings-actions">
+          <button id="memory-dialog-cancel" type="button" class="secondary-button">Cancel</button>
+          <button id="save-memory-item" value="default" class="primary-button">Save item</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="settings-dialog" class="settings-dialog">
+      <form method="dialog" class="settings-card" id="settings-form">
+        <div class="section-header settings-header">
+          <div>
+            <p class="eyebrow">Routing</p>
+            <h2>Model + memory settings</h2>
+          </div>
+          <button id="settings-dialog-close" type="button" class="secondary-button">Close</button>
+        </div>
+
+        <div class="settings-grid">
+          <section class="settings-section">
+            <div class="settings-section-header">
+              <h3>Panel AI</h3>
+              <button type="button" class="ghost-button refresh-button" data-role="panel">Refresh models</button>
+            </div>
+            <label>Provider <select name="panel-provider"><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option></select></label>
+            <label>Model <select name="panel-model"></select></label>
+            <p id="panel-model-status" class="select-hint">Select a provider to load models.</p>
+            <label>Context window <input name="panel-context" type="number" min="1024" step="1024" /></label>
+            <label>Compute preference <select name="panel-compute"><option value="gpu">GPU</option><option value="system-memory">System memory</option><option value="auto">Auto</option></select></label>
+            <label>Keep alive <input name="panel-keepalive" type="text" /></label>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-header">
+              <h3>Canvas AI</h3>
+              <button type="button" class="ghost-button refresh-button" data-role="canvas">Refresh models</button>
+            </div>
+            <label>Provider <select name="canvas-provider"><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option></select></label>
+            <label>Model <select name="canvas-model"></select></label>
+            <p id="canvas-model-status" class="select-hint">Select a provider to load models.</p>
+            <label>Context window <input name="canvas-context" type="number" min="1024" step="1024" /></label>
+            <label>Compute preference <select name="canvas-compute"><option value="system-memory">System memory</option><option value="gpu">GPU</option><option value="auto">Auto</option></select></label>
+            <label>Keep alive <input name="canvas-keepalive" type="text" /></label>
+          </section>
+
+          <section class="settings-section">
+            <h3>Shared project memory</h3>
+            <label>Project name <input name="project-name" type="text" /></label>
+            <label>Retrieval depth <input name="retrieval-depth" type="number" min="1" max="30" /></label>
+            <label>Floating memory per role (MB) <input name="cache-size" type="number" min="10" max="1024" step="10" /></label>
+            <p class="settings-note">
+              Use a smaller GPU-friendly model for chat and a larger-context model for the canvas.
+              Ollama-specific context changes map to `num_ctx` / `OLLAMA_CONTEXT_LENGTH`.
+            </p>
+          </section>
+        </div>
+
+        <section class="preset-grid">
+          <article class="preset-card">
+            <p class="eyebrow">Locked preset</p>
+            <h3 id="panel-preset-title">Panel AI preset</h3>
+            <p id="panel-preset-mission"></p>
+            <div id="panel-preset-commands" class="command-list"></div>
+          </article>
+          <article class="preset-card">
+            <p class="eyebrow">Locked preset</p>
+            <h3 id="canvas-preset-title">Canvas AI preset</h3>
+            <p id="canvas-preset-mission"></p>
+            <div id="canvas-preset-commands" class="command-list"></div>
+          </article>
+        </section>
+
+        <menu class="settings-actions">
+          <button id="settings-dialog-cancel" type="button" class="secondary-button">Cancel</button>
+          <button id="save-settings" value="default" class="primary-button">Save settings</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
